@@ -62,6 +62,7 @@ export default function AdminAssignments({ readOnly = false }) {
   const [draftDiff, setDraftDiff] = useState(null);
   const [approving, setApproving] = useState(false);
   const [initingDraft, setInitingDraft] = useState(false);
+  const [exportingReport, setExportingReport] = useState(false);
   // dismissedPanels: panelKey → count at time of dismissal
   // Panel re-appears only when current count exceeds dismissed count
   const [dismissedPanels, setDismissedPanels] = useState(() => {
@@ -325,6 +326,20 @@ export default function AdminAssignments({ readOnly = false }) {
   const clearAll = async () => {
     if (!confirm('למחוק את כל השיבוצים הקבועים?')) return;
     await api.delete('/assignments/clear/permanent'); load();
+  };
+
+  const exportRoomHoursReport = async () => {
+    setExportingReport(true);
+    try {
+      const res = await api.get('/reports/room-hours-report', { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `room-hours-${new Date().toISOString().slice(0,10)}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { setMsg('שגיאה בייצוא: ' + (e.response?.data?.error || e.message)); }
+    finally { setExportingReport(false); }
   };
 
   const clearAutoSchedules = async () => {
@@ -648,6 +663,9 @@ export default function AdminAssignments({ readOnly = false }) {
                 <button className="btn btn-ghost text-orange-700 border-orange-300 hover:bg-orange-50" onClick={clearAutoSchedules} title="מחק לוחות זמנים שנוצרו אוטומטית ביבוא">🧹 נקה לוחות אוטומטיים</button>
                 <button className="btn btn-danger" onClick={clearAll}>מחק הכל</button>
               </>}
+              <button className="btn btn-ghost text-purple-700 border-purple-300 hover:bg-purple-50" onClick={exportRoomHoursReport} disabled={exportingReport} title="השווה שעות חדר מתוכנן (מערכת פסיכולוגים) מול שיבוץ בפועל">
+                {exportingReport ? 'מייצא...' : '📊 דוח שעות חדר'}
+              </button>
             </div>
           )}
         </div>

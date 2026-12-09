@@ -78,6 +78,7 @@ async function main() {
   app.use('/api/notifications', require('./routes/notifications'));
   app.use('/api/push', require('./routes/push'));
   app.use('/api/recurring-absences', require('./routes/recurring').router);
+  app.use('/api/reports', require('./routes/roomHoursReport'));
 
   const uploadsDir = path.join(process.env.DATA_DIR || require('path').join(process.env.LOCALAPPDATA || process.env.APPDATA || __dirname, 'room-system-data'), 'uploads');
   app.use('/uploads', express.static(uploadsDir));
