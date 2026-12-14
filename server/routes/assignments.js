@@ -637,6 +637,10 @@ router.put('/my/:id', (req, res) => {
   if (!start_time || !end_time) return res.status(400).json({ error: 'נדרשות שעת התחלה וסיום' });
   const a = db.get('room_assignments').find({ id: aId, user_id: req.user.id, assignment_type: 'permanent' }).value();
   if (!a) return res.status(404).json({ error: 'שיבוץ לא נמצא' });
+  if (start_time < a.start_time || end_time > a.end_time) {
+    return res.status(400).json({ error: 'ניתן להפחית שעות בלבד — לא ניתן להרחיב את שעות השיבוץ הקיים' });
+  }
+  if (start_time >= end_time) return res.status(400).json({ error: 'שעת הסיום חייבת להיות אחרי שעת ההתחלה' });
   // Update regular_schedule to match new times
   db.get('regular_schedules').find({ user_id: req.user.id, day_of_week: a.day_of_week, start_time: a.start_time, end_time: a.end_time })
     .assign({ start_time, end_time }).write();

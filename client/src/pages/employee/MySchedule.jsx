@@ -214,16 +214,24 @@ export default function MySchedule() {
             <h3 className="font-bold text-lg">עריכת שעות שיבוץ</h3>
             <div className="text-sm text-gray-600">
               <div><span className="font-medium">{editingAssignment.room_name}</span> — יום {DAYS[editingAssignment.day_of_week]}</div>
+              <div className="mt-1 text-xs text-gray-400">שעות קיימות: {editingAssignment.start_time}–{editingAssignment.end_time}</div>
+            </div>
+            <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              ניתן להפחית שעות בלבד. לא ניתן להרחיב מעבר לשעות השיבוץ הקיים.
             </div>
             <div className="flex gap-3">
               <div className="flex-1">
                 <label className="label">משעה</label>
                 <input type="time" className="input w-full" value={editAssignForm.start_time}
+                  min={editingAssignment.start_time}
+                  max={editAssignForm.end_time || editingAssignment.end_time}
                   onChange={e => setEditAssignForm(p => ({ ...p, start_time: e.target.value }))} />
               </div>
               <div className="flex-1">
                 <label className="label">עד שעה</label>
                 <input type="time" className="input w-full" value={editAssignForm.end_time}
+                  min={editAssignForm.start_time || editingAssignment.start_time}
+                  max={editingAssignment.end_time}
                   onChange={e => setEditAssignForm(p => ({ ...p, end_time: e.target.value }))} />
               </div>
             </div>
